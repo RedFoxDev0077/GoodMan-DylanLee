@@ -4,29 +4,30 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>GoodMan — Selected Work by Dylan Lee</title>
-  <meta name="description" content="A curated showcase of websites we have designed and built — e-commerce brands, local service businesses, clinics, schools and more." />
+  <meta name="description" content="A curated showcase of live client websites by Dylan Lee — e-commerce brands, local service businesses, clinics, schools and more." />
   <meta name="theme-color" content="#0c0b0a" />
-  <meta property="og:title" content="GoodMan — Selected Work" />
-  <meta property="og:description" content="A curated showcase of websites we have designed and built." />
+  <meta property="og:title" content="GoodMan — Selected Work by Dylan Lee" />
+  <meta property="og:description" content="A curated showcase of live client websites by Dylan Lee." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0b0a'/%3E%3Ctext x='50%25' y='58%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-size='38' fill='%23c9a96e'%3EG%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
-  <a class="skip" href="#work">Skip to portfolio</a>
+  <a class="skip" href="#work" data-i18n="skip">Skip to portfolio</a>
 
   <header class="topbar" id="topbar">
     <div class="wrap topbar__inner">
-      <a class="brand" href="#" aria-label="GoodMan home">
+      <a class="brand" href="#" aria-label="GoodMan">
         <span class="brand__mark">G</span>
         <span class="brand__name">GoodMan</span>
       </a>
       <nav class="topnav" aria-label="Primary">
-        <a href="#work">Work</a>
-        <a href="#about">About</a>
-        <a href="#contact" class="btn btn--ghost btn--sm">Start a project</a>
+        <a href="#work" data-i18n="nav.work">Work</a>
+        <a href="#about" data-i18n="nav.about">About</a>
+        <div class="lang" role="group" data-i18n-attr="aria-label:nav.lang" aria-label="Language" id="langSwitch"></div>
+        <a href="#contact" class="btn btn--ghost btn--sm topnav__cta" data-i18n="nav.start">Start a project</a>
       </nav>
     </div>
   </header>
@@ -36,26 +37,26 @@
     <section class="hero">
       <div class="wrap hero__grid">
         <div class="hero__copy">
-          <p class="eyebrow">Dylan Lee &nbsp;·&nbsp; Selected Work &nbsp;·&nbsp; <span id="yearRange"></span></p>
-          <h1 class="hero__title">Websites crafted for<br /><em>businesses that mean it.</em></h1>
-          <p class="hero__lead">Browse my portfolio of live client websites — from independent e-commerce brands to clinics, trades and community organizations. Filter by sector, industry or city to find work like yours.</p>
+          <p class="eyebrow">Dylan Lee &nbsp;·&nbsp; <span data-i18n="hero.selected">Selected Work</span> &nbsp;·&nbsp; <span id="yearRange"></span></p>
+          <h1 class="hero__title" data-i18n="hero.title">Websites crafted for<br /><em>businesses that mean it.</em></h1>
+          <p class="hero__lead" data-i18n="hero.lead">Browse my portfolio of live client websites — from independent e-commerce brands to clinics, trades and community organizations. Filter by sector, industry or city to find work like yours.</p>
           <div class="hero__actions">
-            <a class="btn btn--gold" href="#work">Explore the work</a>
-            <a class="btn btn--ghost" href="#contact">Start a project</a>
+            <a class="btn btn--gold" href="#work" data-i18n="hero.explore">Explore the work</a>
+            <a class="btn btn--ghost" href="#contact" data-i18n="nav.start">Start a project</a>
           </div>
           <dl class="stats" id="stats"></dl>
         </div>
 
-        <div class="carousel" id="carousel" role="region" aria-roledescription="carousel" aria-label="Featured projects" tabindex="0">
+        <div class="carousel" id="carousel" role="region" aria-roledescription="carousel" data-i18n-attr="aria-label:car.label" aria-label="Featured projects" tabindex="0">
           <div class="carousel__deck" id="carTrack" aria-live="polite"></div>
           <div class="carousel__bar">
             <div class="carousel__caption" id="carCaption"></div>
             <div class="carousel__ctrls">
-              <button class="iconbtn" id="carPrev" aria-label="Previous featured project"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-              <button class="iconbtn" id="carNext" aria-label="Next featured project"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button class="iconbtn" id="carPrev" data-i18n-attr="aria-label:car.prev" aria-label="Previous featured project"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <button class="iconbtn" id="carNext" data-i18n-attr="aria-label:car.next" aria-label="Next featured project"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
             </div>
           </div>
-          <div class="carousel__dots" id="carDots" role="group" aria-label="Choose featured project"></div>
+          <div class="carousel__dots" id="carDots" role="group" data-i18n-attr="aria-label:car.dots" aria-label="Choose featured project"></div>
         </div>
       </div>
       <div class="hero__glow" aria-hidden="true"></div>
@@ -68,30 +69,30 @@
           <div class="filterbar__row">
             <label class="search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <input id="q" type="search" placeholder="Search by name, industry or domain…" autocomplete="off" aria-label="Search portfolio" />
+              <input id="q" type="search" placeholder="Search by name, industry or domain…" autocomplete="off" data-i18n-attr="placeholder:search.ph;aria-label:search.label" aria-label="Search portfolio" />
               <kbd class="search__kbd">/</kbd>
             </label>
             <div class="filterbar__tools">
               <button class="btn btn--ghost btn--sm" id="openFilters" aria-haspopup="dialog" aria-controls="drawer">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-                Filters <span class="badge" id="filterCount" hidden>0</span>
+                <span data-i18n="filters">Filters</span> <span class="badge" id="filterCount" hidden>0</span>
               </button>
               <label class="select">
-                <span class="sr">Sort</span>
-                <select id="sort" aria-label="Sort">
-                  <option value="featured">Featured</option>
-                  <option value="az">Name A–Z</option>
-                  <option value="za">Name Z–A</option>
-                  <option value="industry">Industry</option>
+                <span class="sr" data-i18n="sort">Sort</span>
+                <select id="sort" data-i18n-attr="aria-label:sort" aria-label="Sort">
+                  <option value="featured" data-i18n="sort.featured">Featured</option>
+                  <option value="az" data-i18n="sort.az">Name A–Z</option>
+                  <option value="za" data-i18n="sort.za">Name Z–A</option>
+                  <option value="industry" data-i18n="sort.industry">Industry</option>
                 </select>
               </label>
-              <div class="viewtoggle" role="group" aria-label="Layout">
-                <button data-view="grid" aria-pressed="true" title="Grid view"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button>
-                <button data-view="list" aria-pressed="false" title="List view"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+              <div class="viewtoggle" role="group" data-i18n-attr="aria-label:layout" aria-label="Layout">
+                <button data-view="grid" aria-pressed="true" data-i18n-attr="title:view.grid;aria-label:view.grid" title="Grid view"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></button>
+                <button data-view="list" aria-pressed="false" data-i18n-attr="title:view.list;aria-label:view.list" title="List view"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
               </div>
             </div>
           </div>
-          <div class="pills" id="sectorPills" role="tablist" aria-label="Sector"></div>
+          <div class="pills" id="sectorPills" role="tablist" data-i18n-attr="aria-label:sector" aria-label="Sector"></div>
         </div>
       </div>
 
@@ -105,9 +106,9 @@
         <ul class="grid" id="grid"></ul>
 
         <div class="empty" id="empty" hidden>
-          <p class="empty__title">No sites match those filters.</p>
-          <p>Try removing a filter or searching for something broader.</p>
-          <button class="btn btn--gold" data-clear>Clear all filters</button>
+          <p class="empty__title" data-i18n="empty.title">No sites match those filters.</p>
+          <p data-i18n="empty.text">Try removing a filter or searching for something broader.</p>
+          <button class="btn btn--gold" data-clear data-i18n="clearAllFilters">Clear all filters</button>
         </div>
       </div>
     </section>
@@ -116,16 +117,16 @@
     <section class="about" id="about" aria-labelledby="aboutTitle">
       <div class="wrap">
         <div class="about__grid">
-          <div class="about__portrait" aria-hidden="true">
-            <img src="images/dylan.jpg" alt="" onerror="this.remove()" />
-            <span>DL</span>
+          <div class="about__portrait">
+            <img src="images/dylan.webp" alt="Dylan Lee" width="800" height="800" loading="lazy" decoding="async" onerror="this.remove()" />
+            <span aria-hidden="true">DL</span>
           </div>
           <div class="about__copy">
-            <p class="eyebrow">The developer behind the work</p>
+            <p class="eyebrow" data-i18n="about.eyebrow">The developer behind the work</p>
             <h2 class="about__title" id="aboutTitle">Dylan Lee</h2>
-            <p class="about__role">Full Stack Developer &nbsp;·&nbsp; AI &nbsp;·&nbsp; WordPress &amp; Shopify &nbsp;·&nbsp; Mobile</p>
-            <p class="about__lead">Hi, I'm Dylan Lee, a Full Stack Developer specializing in web development, eCommerce, AI integration, and UI/UX design. I build reliable, scalable, and high-performance digital solutions that help businesses improve their operations, reach more customers, and grow online.</p>
-            <p class="about__lead">With experience delivering 80+ projects across different industries, I work with businesses, startups, and entrepreneurs to turn ideas into practical digital products, from custom websites and eCommerce stores to SaaS platforms, mobile applications, and AI-powered solutions.</p>
+            <p class="about__role" data-i18n="about.role">Full Stack Developer &nbsp;·&nbsp; AI &nbsp;·&nbsp; WordPress &amp; Shopify &nbsp;·&nbsp; Mobile</p>
+            <p class="about__lead" data-i18n="about.p1">Hi, I'm Dylan Lee, a Full Stack Developer specializing in web development, eCommerce, AI integration, and UI/UX design. I build reliable, scalable, and high-performance digital solutions that help businesses improve their operations, reach more customers, and grow online.</p>
+            <p class="about__lead" data-i18n="about.p2">With experience delivering 80+ projects across different industries, I work with businesses, startups, and entrepreneurs to turn ideas into practical digital products, from custom websites and eCommerce stores to SaaS platforms, mobile applications, and AI-powered solutions.</p>
           </div>
         </div>
       </div>
@@ -134,12 +135,12 @@
     <!-- CONTACT -->
     <section class="cta" id="contact">
       <div class="wrap cta__inner">
-        <p class="eyebrow">Your business, next</p>
-        <h2 class="cta__title">Let's build something<br /><em>worth showing.</em></h2>
-        <p class="cta__lead">Tell me about your business and I'll show you the projects closest to what you need.</p>
+        <p class="eyebrow" data-i18n="cta.eyebrow">Your business, next</p>
+        <h2 class="cta__title" data-i18n="cta.title">Let's build something<br /><em>worth showing.</em></h2>
+        <p class="cta__lead" data-i18n="cta.lead">Tell me about your business and I'll show you the projects closest to what you need.</p>
         <div class="cta__actions">
-          <a class="btn btn--gold btn--lg" href="tel:+12025008138">Call +1 (202) 500-8138</a>
-          <a class="btn btn--ghost btn--lg" href="#work">Browse the work</a>
+          <a class="btn btn--gold btn--lg" href="tel:+12025008138" data-i18n="cta.call">Call +1 (202) 500-8138</a>
+          <a class="btn btn--ghost btn--lg" href="#work" data-i18n="cta.browse">Browse the work</a>
         </div>
       </div>
     </section>
@@ -147,8 +148,8 @@
 
   <footer class="footer">
     <div class="wrap footer__inner">
-      <span>© <span id="year"></span> GoodMan · Dylan Lee. All rights reserved.</span>
-      <span class="footer__note">Screenshots show each client's live website and may differ from today's version.</span>
+      <span>© <span id="year"></span> GoodMan · Dylan Lee. <span data-i18n="footer.rights">All rights reserved.</span></span>
+      <span class="footer__note" data-i18n="footer.note">Screenshots show each client's live website and may differ from today's version.</span>
     </div>
   </footer>
 
@@ -157,12 +158,12 @@
     <div class="drawer__scrim" data-close-drawer></div>
     <aside class="drawer__panel">
       <header class="drawer__head">
-        <h2 id="drawerTitle">Refine</h2>
-        <button class="iconbtn" data-close-drawer aria-label="Close filters"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <h2 id="drawerTitle" data-i18n="drawer.title">Refine</h2>
+        <button class="iconbtn" data-close-drawer data-i18n-attr="aria-label:drawer.close" aria-label="Close filters"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </header>
       <div class="drawer__body" id="facets"></div>
       <footer class="drawer__foot">
-        <button class="btn btn--ghost" data-clear>Clear all</button>
+        <button class="btn btn--ghost" data-clear data-i18n="clearAll">Clear all</button>
         <button class="btn btn--gold" data-close-drawer id="showResults">Show results</button>
       </footer>
     </aside>
@@ -172,12 +173,12 @@
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
     <div class="modal__scrim" data-close-modal></div>
     <article class="modal__panel">
-      <button class="iconbtn modal__close" data-close-modal aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="iconbtn modal__close" data-close-modal data-i18n-attr="aria-label:close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 
       <div class="modal__stage">
-        <div class="device-toggle" role="group" aria-label="Preview device">
-          <button data-device="desktop" aria-pressed="true">Desktop</button>
-          <button data-device="mobile" aria-pressed="false">Mobile</button>
+        <div class="device-toggle" role="group" data-i18n-attr="aria-label:dev.label" aria-label="Preview device">
+          <button data-device="desktop" aria-pressed="true" data-i18n="dev.desktop">Desktop</button>
+          <button data-device="mobile" aria-pressed="false" data-i18n="dev.mobile">Mobile</button>
         </div>
         <div class="stage" id="stage" data-device="desktop">
           <div class="browser">
@@ -186,7 +187,7 @@
           </div>
           <div class="phone"><div class="phone__notch"></div><div class="phone__view" id="mMobile"></div></div>
         </div>
-        <p class="stage__hint">Scroll inside the preview to explore the full page</p>
+        <p class="stage__hint" data-i18n="stage.hint">Scroll inside the preview to explore the full page</p>
       </div>
 
       <div class="modal__info">
@@ -196,13 +197,13 @@
         <p class="modal__desc" id="mDesc"></p>
         <dl class="meta" id="mMeta"></dl>
         <div class="modal__actions">
-          <a class="btn btn--gold" id="mVisit" target="_blank" rel="noopener">Visit live site
+          <a class="btn btn--gold" id="mVisit" target="_blank" rel="noopener"><span data-i18n="visit">Visit live site</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-          <button class="btn btn--ghost" id="mShare">Copy link</button>
+          <button class="btn btn--ghost" id="mShare" data-i18n="copy">Copy link</button>
         </div>
         <div class="modal__nav">
-          <button class="navbtn" id="mPrev" aria-label="Previous project"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span id="mPrevName"></span></button>
-          <button class="navbtn navbtn--next" id="mNext" aria-label="Next project"><span id="mNextName"></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button class="navbtn" id="mPrev" data-i18n-attr="aria-label:prev" aria-label="Previous project"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span id="mPrevName"></span></button>
+          <button class="navbtn navbtn--next" id="mNext" data-i18n-attr="aria-label:next" aria-label="Next project"><span id="mNextName"></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
       </div>
     </article>
@@ -210,7 +211,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="data.js?v=4"></script>
+  <script src="i18n.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

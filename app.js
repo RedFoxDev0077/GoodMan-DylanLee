@@ -1,34 +1,54 @@
 (() => {
   "use strict";
 
-  /* ───────────── Data prep ───────────── */
+  /* ───────────── i18n ───────────── */
   const SECTORS = window.SECTORS;
-  const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const I = window.I18N;
+  const LANGS = I.langs.map((l) => l.code);
+  const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
-  // De-duplicate by domain, keep original order as "featured" baseline
+  function pickLang() {
+    const fromUrl = new URLSearchParams(location.search).get("lang");
+    if (LANGS.includes(fromUrl)) return fromUrl;
+    const saved = store.get("lang");
+    if (LANGS.includes(saved)) return saved;
+    const nav = (navigator.languages || [navigator.language || "en"]).map((x) => x.slice(0, 2).toLowerCase()).find((c) => LANGS.includes(c));
+    return nav || "en";
+  }
+  let lang = pickLang();
+
+  const tr = (k, v = {}) => String(I.ui[lang]?.[k] ?? I.ui.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => (v[x] ?? ""));
+  const tInd = (v) => I.industry[lang]?.[v] || v;
+  const tModel = (v) => I.model[lang]?.[v] || v;
+  const tSector = (k) => I.sector[lang]?.[k]?.[0] || SECTORS[k]?.label || k;
+  const tHint = (k) => (k === "all" ? tr("pill.allHint") : I.sector[lang]?.[k]?.[1] || SECTORS[k]?.hint || "");
+  // "Wax Seals & Stationery" → "wax seals & stationery", but keep acronyms like "HR"/"RR. HH."
+  const lowerWords = (s) => s.replace(/(^|\s)(\p{Lu})(\p{Ll})/gu, (m, sp, a, b) => sp + a.toLowerCase() + b);
+
+  /* ───────────── Data prep ───────────── */
+  const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const allLangs = (fn) => LANGS.map((l) => fn(l)).join(" ");
+
   const seen = new Set();
-  const SITES = window.SITES.filter((s) => !seen.has(s.domain) && seen.add(s.domain)).map((s, i) => {
-    const slug = slugify(s.domain);
-    const tld = "." + s.domain.split(".").pop();
-    return {
-      ...s,
-      id: i + 1,
-      slug,
-      tld,
-      sectorLabel: SECTORS[s.sector]?.label || s.sector,
-      url: "https://" + s.domain,
-      description: s.description || describe(s),
-      search: [s.name, s.domain, s.industry, SECTORS[s.sector]?.label, s.city, s.model].join(" ").toLowerCase(),
-    };
-  });
+  const SITES = window.SITES.filter((s) => !seen.has(s.domain) && seen.add(s.domain)).map((s, i) => ({
+    ...s,
+    id: i + 1,
+    slug: slugify(s.domain),
+    tld: "." + s.domain.split(".").pop(),
+    url: "https://" + s.domain,
+    // searchable in every language
+    search: [
+      s.name, s.domain, s.city, s.industry, s.model, SECTORS[s.sector]?.label,
+      allLangs((l) => [I.industry[l]?.[s.industry], I.model[l]?.[s.model], I.sector[l]?.[s.sector]?.[0]].join(" ")),
+    ].join(" ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""),
+  }));
 
   function describe(s) {
-    const ind = s.industry.toLowerCase();
-    if (s.model === "E-commerce")
-      return `An online storefront for ${s.name}, a ${ind} brand — designed to showcase the product range beautifully and make buying effortless on any device.`;
-    if (s.model === "Organization")
-      return `A website for ${s.name} that brings programs, news and essential information together in one clear, accessible place for its community.`;
-    return `A conversion-focused website for ${s.name}${s.city ? ` in ${s.city}` : ""}, presenting ${ind} services with clarity and turning visitors into enquiries and bookings.`;
+    if (s.description && lang === "en") return s.description;
+    const ind = lowerWords(tInd(s.industry));
+    if (s.model === "E-commerce") return tr("desc.shop", { name: s.name, ind });
+    if (s.model === "Organization") return tr("desc.org", { name: s.name });
+    return tr("desc.svc", { name: s.name, ind, city: s.city ? tr("desc.in", { city: s.city }) : "" });
   }
 
   /* ───────────── Screenshot sources (local → remote → placeholder) ───────────── */
@@ -43,12 +63,12 @@
     return `<div class="placeholder"><div><b>${initials}</b><span>${esc(s.domain)}</span></div></div>`;
   }
 
-  function loadImg(container, sources, s, { onTall, alt } = {}) {
+  function loadImg(container, sources, s, { onTall, alt, eager } = {}) {
     container.classList.add("skeleton");
     const img = new Image();
-    img.alt = alt || `${s.name} website screenshot`;
+    img.alt = alt || `${s.name} — screenshot`;
     img.decoding = "async";
-    img.loading = "lazy";
+    img.loading = eager ? "eager" : "lazy";
     let i = 0;
     img.onload = () => {
       container.classList.remove("skeleton");
@@ -66,11 +86,12 @@
 
   /* ───────────── State ───────────── */
   const FACETS = [
-    { key: "industry", label: "Industry", get: (s) => s.industry, searchable: true },
-    { key: "model", label: "Business type", get: (s) => s.model, wrap: true },
-    { key: "city", label: "City", get: (s) => s.city, wrap: true },
-    { key: "tld", label: "Domain", get: (s) => s.tld, wrap: true },
+    { key: "industry", label: "facet.industry", get: (s) => s.industry, show: tInd, searchable: true },
+    { key: "model", label: "facet.model", get: (s) => s.model, show: tModel, wrap: true },
+    { key: "city", label: "facet.city", get: (s) => s.city, show: (v) => v, wrap: true },
+    { key: "tld", label: "facet.tld", get: (s) => s.tld, show: (v) => v, wrap: true },
   ];
+  const showValue = (key, v) => (FACETS.find((f) => f.key === key)?.show || ((x) => x))(v);
   const state = { q: "", sector: "all", sort: "featured", view: "grid", industry: new Set(), model: new Set(), city: new Set(), tld: new Set() };
 
   function readURL() {
@@ -84,6 +105,7 @@
   }
   function writeURL(site) {
     const p = new URLSearchParams();
+    if (lang !== "en") p.set("lang", lang);
     if (state.q) p.set("q", state.q);
     if (state.sector !== "all") p.set("sector", state.sector);
     FACETS.forEach((f) => state[f.key].size && p.set(f.key, [...state[f.key]].join("|")));
@@ -95,10 +117,11 @@
   }
 
   /* ───────────── Filtering ───────────── */
+  const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   function matches(s, except) {
     if (state.q) {
-      const tokens = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-      if (!tokens.every((t) => s.search.includes(t))) return false;
+      const tokens = fold(state.q).split(/\s+/).filter(Boolean);
+      if (!tokens.every((tok) => s.search.includes(tok))) return false;
     }
     if (except !== "sector" && state.sector !== "all" && s.sector !== state.sector) return false;
     for (const f of FACETS) {
@@ -110,11 +133,11 @@
   }
 
   function sorted(list) {
-    const by = (k) => (a, b) => a[k].localeCompare(b[k]);
+    const cmp = (a, b) => a.localeCompare(b, lang);
     switch (state.sort) {
-      case "az": return list.sort(by("name"));
-      case "za": return list.sort(by("name")).reverse();
-      case "industry": return list.sort((a, b) => a.industry.localeCompare(b.industry) || a.name.localeCompare(b.name));
+      case "az": return list.sort((a, b) => cmp(a.name, b.name));
+      case "za": return list.sort((a, b) => cmp(b.name, a.name));
+      case "industry": return list.sort((a, b) => cmp(tInd(a.industry), tInd(b.industry)) || cmp(a.name, b.name));
       default: return list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.id - b.id);
     }
   }
@@ -128,26 +151,51 @@
   const grid = $("#grid"), qInput = $("#q"), sortSel = $("#sort");
   const CHECK = `<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>`;
   const X = `<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+  const num = (n) => String(n).padStart(2, "0");
+
+  /* ───────────── Static text + language switcher ───────────── */
+  function applyStatic() {
+    const meta = I.langs.find((l) => l.code === lang);
+    document.documentElement.lang = meta.html;
+    document.title = tr("meta.title");
+    $$("[data-i18n]").forEach((el) => (el.innerHTML = tr(el.dataset.i18n)));
+    $$("[data-i18n-attr]").forEach((el) =>
+      el.dataset.i18nAttr.split(";").forEach((pair) => { const [attr, key] = pair.split(":"); el.setAttribute(attr, tr(key)); }));
+    $("#langSwitch").innerHTML = I.langs.map((l) =>
+      `<button data-lang="${l.code}" lang="${l.html}" aria-pressed="${l.code === lang}" title="${l.name}" aria-label="${l.name}">${l.short}</button>`).join("");
+  }
+
+  function setLang(code) {
+    if (!LANGS.includes(code) || code === lang) return;
+    lang = code;
+    store.set("lang", code);
+    applyStatic();
+    renderStats();
+    render();
+    carousel?.refresh();
+    if (!modal.hidden && openSlug) openModal(openSlug, { push: false, keepImages: true });
+  }
+  $("#langSwitch").addEventListener("click", (e) => { const b = e.target.closest("[data-lang]"); if (b) setLang(b.dataset.lang); });
 
   /* ───────────── Render ───────────── */
   function renderStats() {
     const industries = new Set(SITES.map((s) => s.industry)).size;
     $("#stats").innerHTML = [
-      [SITES.length, "Live websites"],
-      [Object.keys(SECTORS).length, "Sectors"],
-      [industries, "Industries"],
+      [SITES.length, tr("stats.sites")],
+      [Object.keys(SECTORS).length, tr("stats.sectors")],
+      [industries, tr("stats.industries")],
     ].map(([n, l]) => `<div><dd>${n}</dd><dt>${l}</dt></div>`).join("");
-    $("#yearRange").textContent = `${SITES.length} projects`;
+    $("#yearRange").textContent = tr("hero.projects", { n: SITES.length });
     $("#year").textContent = new Date().getFullYear();
   }
 
   function renderPills() {
     const base = SITES.filter((s) => matches(s, "sector"));
-    const items = [["all", "All work", base.length], ...Object.entries(SECTORS).map(([k, v]) => [k, v.label, base.filter((s) => s.sector === k).length])];
+    const items = [["all", tr("pill.all"), base.length], ...Object.keys(SECTORS).map((k) => [k, tSector(k), base.filter((s) => s.sector === k).length])];
     $("#sectorPills").innerHTML = items.map(([k, l, n]) =>
-      `<button class="pill" role="tab" data-sector="${k}" aria-selected="${state.sector === k}" title="${esc(SECTORS[k]?.hint || "Every project")}">${esc(l)} <small>${n}</small></button>`).join("");
+      `<button class="pill" role="tab" data-sector="${k}" aria-selected="${state.sector === k}" title="${esc(tHint(k))}">${esc(l)} <small>${n}</small></button>`).join("");
     const hint = $("#sectorHint");
-    hint.textContent = state.sector === "all" ? "" : SECTORS[state.sector].hint;
+    hint.textContent = state.sector === "all" ? "" : tHint(state.sector);
     hint.hidden = state.sector === "all";
   }
 
@@ -157,53 +205,53 @@
     $$(".facet__filter", host).forEach((i) => (filterText[i.dataset.facet] = i.value));
     host.innerHTML = FACETS.map((f) => {
       const base = SITES.filter((s) => matches(s, f.key));
-      const all = [...new Set(SITES.map(f.get).filter(Boolean))].sort();
+      const all = [...new Set(SITES.map(f.get).filter(Boolean))].sort((a, b) => f.show(a).localeCompare(f.show(b), lang));
       if (!all.length) return "";
       const opts = all.map((v) => {
         const n = base.filter((s) => f.get(s) === v).length;
         const checked = state[f.key].has(v);
-        return `<label class="opt${n === 0 && !checked ? " is-zero" : ""}" data-val="${esc(v.toLowerCase())}">
+        const label = f.show(v);
+        return `<label class="opt${n === 0 && !checked ? " is-zero" : ""}" data-val="${esc(fold(label + " " + v))}">
           <input type="checkbox" data-facet="${f.key}" value="${esc(v)}" ${checked ? "checked" : ""} />
-          <span class="opt__box">${CHECK}</span><span class="opt__label">${esc(v)}</span><span class="opt__count">${n}</span></label>`;
+          <span class="opt__box">${CHECK}</span><span class="opt__label">${esc(label)}</span><span class="opt__count">${n}</span></label>`;
       }).join("");
       return `<section class="facet">
-        <div class="facet__head"><h3>${f.label}</h3>${state[f.key].size ? `<button data-reset="${f.key}">Reset</button>` : ""}</div>
-        ${f.searchable ? `<input class="facet__filter" data-facet="${f.key}" type="search" placeholder="Find an industry…" value="${esc(filterText[f.key] || "")}" />` : ""}
+        <div class="facet__head"><h3>${tr(f.label)}</h3>${state[f.key].size ? `<button data-reset="${f.key}">${tr("reset")}</button>` : ""}</div>
+        ${f.searchable ? `<input class="facet__filter" data-facet="${f.key}" type="search" placeholder="${esc(tr("facet.find"))}" value="${esc(filterText[f.key] || "")}" />` : ""}
         <div class="opts${f.wrap ? " opts--wrap" : ""}" data-opts="${f.key}">${opts}</div></section>`;
     }).join("");
     $$(".facet__filter", host).forEach(applyFacetFilter);
   }
 
   function applyFacetFilter(input) {
-    const t = input.value.trim().toLowerCase();
-    $$(`[data-opts="${input.dataset.facet}"] .opt`).forEach((o) => (o.hidden = t && !o.dataset.val.includes(t)));
+    const q = fold(input.value.trim());
+    $$(`[data-opts="${input.dataset.facet}"] .opt`).forEach((o) => (o.hidden = q && !o.dataset.val.includes(q)));
   }
 
   function renderChips() {
     const chips = [];
     if (state.q) chips.push(["q", "", `“${state.q}”`]);
-    if (state.sector !== "all") chips.push(["sector", "", SECTORS[state.sector].label]);
-    FACETS.forEach((f) => state[f.key].forEach((v) => chips.push([f.key, v, v])));
+    if (state.sector !== "all") chips.push(["sector", "", tSector(state.sector)]);
+    FACETS.forEach((f) => state[f.key].forEach((v) => chips.push([f.key, v, f.show(v)])));
     $("#activeChips").innerHTML = chips.map(([k, v, l]) =>
-      `<button class="chip" data-chip="${k}" data-val="${esc(v)}" aria-label="Remove filter ${esc(l)}">${esc(l)} ${X}</button>`).join("") +
-      (chips.length > 1 ? `<button class="chip chip--clear" data-clear>Clear all</button>` : "");
+      `<button class="chip" data-chip="${k}" data-val="${esc(v)}" aria-label="${esc(tr("chip.remove", { l }))}">${esc(l)} ${X}</button>`).join("") +
+      (chips.length > 1 ? `<button class="chip chip--clear" data-clear>${tr("clearAll")}</button>` : "");
     const n = FACETS.reduce((a, f) => a + state[f.key].size, 0);
     const badge = $("#filterCount");
     badge.hidden = !n; badge.textContent = n;
   }
 
   function cardHTML(s, idx) {
-    const n = String(s.id).padStart(2, "0");
     return `<li class="card" style="animation-delay:${Math.min(idx, 12) * 45}ms">
-      <button class="card__btn" data-open="${s.slug}" aria-label="View ${esc(s.name)} details">
+      <button class="card__btn" data-open="${s.slug}" aria-label="${esc(tr("card.aria", { name: s.name }))}">
         <div class="shot">
           <div class="shot__bar"><i></i><i></i><i></i><span>${esc(s.domain)}</span></div>
           <div class="shot__frame" data-shot="${s.slug}"></div>
-          <span class="shot__view">View project <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <span class="shot__view">${tr("card.view")} <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </div>
         <div class="card__body">
-          <div><span class="card__num">No. ${n}</span><h3 class="card__title">${esc(s.name)}</h3><span class="card__domain">${esc(s.domain)}</span></div>
-          <div class="card__tags"><span class="tag tag--gold">${esc(s.industry)}</span>${s.city ? `<span class="tag">${esc(s.city)}</span>` : `<span class="tag">${esc(s.model)}</span>`}</div>
+          <div><span class="card__num">${tr("no")} ${num(s.id)}</span><h3 class="card__title">${esc(s.name)}</h3><span class="card__domain">${esc(s.domain)}</span></div>
+          <div class="card__tags"><span class="tag tag--gold">${esc(tInd(s.industry))}</span><span class="tag">${esc(s.city || tModel(s.model))}</span></div>
         </div>
       </button></li>`;
   }
@@ -217,8 +265,8 @@
       loadImg(el, shots.thumb(s), s, { onTall: true });
     });
     $("#empty").hidden = current.length > 0;
-    $("#resultCount").innerHTML = `Showing <b>${current.length}</b> of ${SITES.length} websites`;
-    $("#showResults").textContent = `Show ${current.length} result${current.length === 1 ? "" : "s"}`;
+    $("#resultCount").innerHTML = tr("count", { n: current.length, total: SITES.length });
+    $("#showResults").textContent = current.length === 1 ? tr("showResult") : tr("showResults", { n: current.length });
     $$(".viewtoggle button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === state.view));
     sortSel.value = state.sort;
     if (qInput.value !== state.q) qInput.value = state.q;
@@ -248,7 +296,7 @@
     const b = e.target.closest("[data-sector]");
     if (!b) return;
     state.sector = b.dataset.sector; render(); scrollToWork();
-    b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    $(`[data-sector="${state.sector}"]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
   });
   $("#facets").addEventListener("change", (e) => {
     const cb = e.target.closest("input[type=checkbox][data-facet]");
@@ -297,7 +345,7 @@
   const modal = $("#modal");
   let openSlug = null;
 
-  function openModal(slug, { push = true } = {}) {
+  function openModal(slug, { push = true, keepImages = false } = {}) {
     const s = SITES.find((x) => x.slug === slug);
     if (!s) return;
     if (modal.hidden) lastFocus = document.activeElement;
@@ -306,39 +354,40 @@
     const i = list.findIndex((x) => x.slug === slug);
     const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
 
-    $("#mIndex").textContent = `No. ${String(s.id).padStart(2, "0")} · ${i + 1} of ${list.length}`;
+    $("#mIndex").textContent = tr("m.index", { id: num(s.id), i: i + 1, n: list.length });
     $("#mTitle").textContent = s.name;
     const d = $("#mDomain"); d.textContent = s.domain; d.href = s.url;
     $("#mVisit").href = s.url;
     $("#mUrlBar").textContent = s.domain;
-    $("#mDesc").textContent = s.description;
+    $("#mDesc").textContent = describe(s);
     const meta = [
-      ["Sector", s.sectorLabel, "sector", s.sector],
-      ["Industry", s.industry, "industry", s.industry],
-      ["Business type", s.model, "model", s.model],
-      ["City", s.city || "—", s.city ? "city" : null, s.city],
+      [tr("m.sector"), tSector(s.sector), "sector", s.sector],
+      [tr("m.industry"), tInd(s.industry), "industry", s.industry],
+      [tr("m.model"), tModel(s.model), "model", s.model],
+      [tr("m.city"), s.city || "—", s.city ? "city" : null, s.city],
     ];
     $("#mMeta").innerHTML = meta.map(([k, v, fk, fv]) =>
-      `<div><dt>${k}</dt><dd>${fk ? `<button data-jump="${fk}" data-val="${esc(fv)}" title="See all ${esc(v)} projects">${esc(v)}</button>` : esc(v)}</dd></div>`).join("");
+      `<div><dt>${k}</dt><dd>${fk ? `<button data-jump="${fk}" data-val="${esc(fv)}" title="${esc(tr("m.seeAll", { v }))}">${esc(v)}</button>` : esc(v)}</dd></div>`).join("");
     $("#mPrevName").textContent = prev.name; $("#mPrev").dataset.go = prev.slug;
     $("#mNextName").textContent = next.name; $("#mNext").dataset.go = next.slug;
 
-    const dv = $("#mDesktop"), mv = $("#mMobile");
-    dv.innerHTML = ""; mv.innerHTML = ""; dv.scrollTop = 0; mv.scrollTop = 0;
-    const mf = document.createElement("div"); mf.className = "mobile-fallback"; mv.appendChild(mf);
-    const df = document.createElement("div"); df.className = "mobile-fallback"; dv.appendChild(df);
-    loadImg(df, shots.desktop(s), s, { alt: `${s.name} — desktop` });
-    loadImg(mf, shots.mobile(s), s, { alt: `${s.name} — mobile` });
-    $$("img", modal).forEach((im) => (im.loading = "eager"));
+    if (!keepImages) {
+      const dv = $("#mDesktop"), mv = $("#mMobile");
+      dv.innerHTML = ""; mv.innerHTML = ""; dv.scrollTop = 0; mv.scrollTop = 0;
+      const mf = document.createElement("div"); mf.className = "mobile-fallback"; mv.appendChild(mf);
+      const df = document.createElement("div"); df.className = "mobile-fallback"; dv.appendChild(df);
+      loadImg(df, shots.desktop(s), s, { alt: `${s.name} — desktop`, eager: true });
+      loadImg(mf, shots.mobile(s), s, { alt: `${s.name} — mobile`, eager: true });
+      $(".modal__info").scrollTop = 0;
+      // preload neighbours
+      [prev, next].forEach((n) => { const im = new Image(); im.src = shots.desktop(n)[0]; });
+    }
 
     if (modal.hidden) {
       modal.hidden = false; document.body.classList.add("lock");
       setTimeout(() => $(".modal__close").focus(), 30);
     }
-    $(".modal__info").scrollTop = 0;
-    if (push) writeURL(slug);
-    // preload neighbours
-    [prev, next].forEach((n) => { const im = new Image(); im.src = shots.desktop(n)[0]; });
+    writeURL(push ? slug : openSlug);
   }
 
   function closeModal() {
@@ -370,9 +419,9 @@
     }
   });
   $("#mShare").addEventListener("click", async () => {
-    const url = `${location.origin}${location.pathname}?site=${openSlug}`;
-    try { await navigator.clipboard.writeText(url); toast("Link copied"); }
-    catch { prompt("Copy this link:", url); }
+    const url = `${location.origin}${location.pathname}?${lang !== "en" ? `lang=${lang}&` : ""}site=${openSlug}`;
+    try { await navigator.clipboard.writeText(url); toast(tr("copied")); }
+    catch { prompt(tr("copyPrompt"), url); }
   });
 
   // Swipe between projects on touch devices
@@ -386,25 +435,34 @@
   });
 
   /* ───────────── Hero carousel (featured projects) ───────────── */
+  let carousel = null;
   function initCarousel() {
     const feat = SITES.filter((s) => s.featured);
     const root = $("#carousel"), deck = $("#carTrack"), dots = $("#carDots"), cap = $("#carCaption");
-    if (!feat.length) { root.remove(); return; }
+    if (!feat.length) { root.remove(); return null; }
     const DUR = 6500, len = feat.length;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     root.style.setProperty("--dur", DUR + "ms");
     if (reduced) root.classList.add("no-auto");
 
     deck.innerHTML = feat.map((s, i) => `
-      <figure class="slide" data-i="${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${len}: ${esc(s.name)}">
+      <figure class="slide" data-i="${i}" role="group" aria-roledescription="slide">
         <div class="shot__bar"><i></i><i></i><i></i><span>${esc(s.domain)}</span></div>
         <div class="shot__frame" data-car="${i}"></div>
       </figure>`).join("");
-    dots.innerHTML = feat.map((s, i) => `<button data-dot="${i}" aria-label="Show ${esc(s.name)}"></button>`).join("");
-    $$("[data-car]", deck).forEach((el) => { const s = feat[+el.dataset.car]; loadImg(el, shots.thumb(s), s, { onTall: true }); });
+    dots.innerHTML = feat.map((s, i) => `<button data-dot="${i}"></button>`).join("");
+    $$("[data-car]", deck).forEach((el) => { const s = feat[+el.dataset.car]; loadImg(el, shots.thumb(s), s, { onTall: true, eager: true }); });
 
     const slides = $$(".slide", deck), dotEls = $$("button", dots);
     let idx = 0, timer = null, hover = false, offscreen = false;
+
+    function labels() {
+      slides.forEach((el, i) => el.setAttribute("aria-label", tr("car.slide", { i: i + 1, n: len, name: feat[i].name })));
+      dotEls.forEach((d, i) => d.setAttribute("aria-label", tr("car.show", { name: feat[i].name })));
+      const s = feat[idx];
+      cap.innerHTML = `<span class="card__num">${tr("car.featured")} · ${num(idx + 1)} / ${num(len)}</span>
+        <h3>${esc(s.name)}</h3><p>${esc(tInd(s.industry))} &nbsp;·&nbsp; <a href="?site=${s.slug}" data-car-open="${s.slug}">${tr("car.view")}</a></p>`;
+    }
 
     function go(n) {
       const prev = idx;
@@ -422,9 +480,7 @@
       });
       void dotEls[idx].offsetWidth; // restart progress animation
       dotEls[idx].classList.add("is-active");
-      const s = feat[idx];
-      cap.innerHTML = `<span class="card__num">Featured · ${String(idx + 1).padStart(2, "0")} / ${String(len).padStart(2, "0")}</span>
-        <h3>${esc(s.name)}</h3><p>${esc(s.industry)} &nbsp;·&nbsp; <a href="?site=${s.slug}" data-car-open="${s.slug}">View project →</a></p>`;
+      labels();
       schedule();
     }
     function schedule() {
@@ -453,7 +509,6 @@
     new IntersectionObserver(([en]) => { offscreen = !en.isIntersecting; schedule(); }).observe(root);
     new MutationObserver(schedule).observe(modal, { attributes: true, attributeFilter: ["hidden"] });
 
-    // swipe
     let sx = null, sy = null;
     deck.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
     deck.addEventListener("touchend", (e) => {
@@ -464,6 +519,7 @@
     });
 
     go(0);
+    return { refresh: labels };
   }
 
   /* ───────────── Keyboard ───────────── */
@@ -507,15 +563,16 @@
   /* ───────────── Toast ───────────── */
   let tTimer;
   function toast(msg) {
-    const t = $("#toast"); t.textContent = msg; t.classList.add("show");
-    clearTimeout(tTimer); tTimer = setTimeout(() => t.classList.remove("show"), 1800);
+    const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(tTimer); tTimer = setTimeout(() => el.classList.remove("show"), 1800);
   }
 
   /* ───────────── Init ───────────── */
   const initialSite = readURL();
+  applyStatic();
   renderStats();
   render();
-  initCarousel();
+  carousel = initCarousel();
   fbar.classList.add("under-bar");
   if (initialSite) openModal(initialSite);
 })();

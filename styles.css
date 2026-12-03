@@ -92,6 +92,10 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .topnav { display: flex; align-items: center; gap: 28px; font-size: 13px; letter-spacing: .06em; }
 .topnav > a:not(.btn) { color: var(--muted); transition: color .2s; }
 .topnav > a:not(.btn):hover { color: var(--text); }
+.lang { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+.lang button { height: 30px; min-width: 38px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; font-weight: 500; letter-spacing: .12em; color: var(--muted); transition: color .2s, background .2s; }
+.lang button:hover { color: var(--text); }
+.lang button[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); }
 
 /* ───────────────────────── Hero ───────────────────────── */
 .hero { position: relative; overflow: hidden; padding: calc(var(--bar-h) + 90px) 0 70px; }
@@ -169,7 +173,8 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   background: radial-gradient(100% 80% at 30% 0%, rgba(201,169,110,.22), transparent 60%), linear-gradient(170deg, #1f1b14, #0f0e0c);
   display: grid; place-items: center;
 }
-.about__portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+.about__portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; z-index: 1; filter: saturate(.92) contrast(1.03); }
+.about__portrait::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(201,169,110,.25); background: linear-gradient(180deg, transparent 65%, rgba(12,11,10,.35)); }
 .about__portrait span { font: 400 84px/1 var(--serif); color: var(--gold); letter-spacing: .04em; }
 .about__title { margin: 0; font: 400 clamp(44px, 5vw, 68px)/1 var(--serif); }
 .about__role { margin: 12px 0 0; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-2); }
@@ -509,6 +514,9 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   :root { --bar-h: 60px; }
   .wrap { width: calc(100% - 32px); }
   .topnav > a:not(.btn) { display: none; }
+  .topnav { gap: 10px; }
+  .lang button { min-width: 34px; padding: 0 8px; }
+  .about__portrait { width: 180px; }
   .hero { padding: calc(var(--bar-h) + 48px) 0 44px; }
   .hero__lead { margin-top: 20px; }
   .stats { margin-top: 36px; display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -563,6 +571,11 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .services { grid-template-columns: 1fr; margin-top: 40px; }
   .services li { padding: 20px 18px; }
   .stack div { grid-template-columns: 1fr; gap: 4px; }
+}
+
+@media (max-width: 480px) {
+  .topnav__cta { display: none; }
+  .brand__name { font-size: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
