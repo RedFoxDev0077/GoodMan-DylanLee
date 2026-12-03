@@ -385,6 +385,87 @@
     tx = null;
   });
 
+  /* ───────────── Hero carousel (featured projects) ───────────── */
+  function initCarousel() {
+    const feat = SITES.filter((s) => s.featured);
+    const root = $("#carousel"), deck = $("#carTrack"), dots = $("#carDots"), cap = $("#carCaption");
+    if (!feat.length) { root.remove(); return; }
+    const DUR = 6500, len = feat.length;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    root.style.setProperty("--dur", DUR + "ms");
+    if (reduced) root.classList.add("no-auto");
+
+    deck.innerHTML = feat.map((s, i) => `
+      <figure class="slide" data-i="${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${len}: ${esc(s.name)}">
+        <div class="shot__bar"><i></i><i></i><i></i><span>${esc(s.domain)}</span></div>
+        <div class="shot__frame" data-car="${i}"></div>
+      </figure>`).join("");
+    dots.innerHTML = feat.map((s, i) => `<button data-dot="${i}" aria-label="Show ${esc(s.name)}"></button>`).join("");
+    $$("[data-car]", deck).forEach((el) => { const s = feat[+el.dataset.car]; loadImg(el, shots.thumb(s), s, { onTall: true }); });
+
+    const slides = $$(".slide", deck), dotEls = $$("button", dots);
+    let idx = 0, timer = null, hover = false, offscreen = false;
+
+    function go(n) {
+      const prev = idx;
+      idx = (n + len) % len;
+      slides.forEach((el, i) => {
+        const rel = (i - idx + len) % len;
+        el.className = "slide" + (rel === 0 ? " is-active" : rel === 1 ? " is-next" : rel === 2 ? " is-next2" : "") + (i === prev && i !== idx ? " is-leaving" : "");
+        el.setAttribute("aria-hidden", rel !== 0);
+      });
+      setTimeout(() => slides[prev] !== slides[idx] && slides[prev].classList.remove("is-leaving"), 900);
+      dotEls.forEach((d, i) => {
+        d.classList.remove("is-active", "is-done");
+        if (i < idx) d.classList.add("is-done");
+        d.setAttribute("aria-current", i === idx);
+      });
+      void dotEls[idx].offsetWidth; // restart progress animation
+      dotEls[idx].classList.add("is-active");
+      const s = feat[idx];
+      cap.innerHTML = `<span class="card__num">Featured · ${String(idx + 1).padStart(2, "0")} / ${String(len).padStart(2, "0")}</span>
+        <h3>${esc(s.name)}</h3><p>${esc(s.industry)} &nbsp;·&nbsp; <a href="?site=${s.slug}" data-car-open="${s.slug}">View project →</a></p>`;
+      schedule();
+    }
+    function schedule() {
+      clearTimeout(timer);
+      const paused = hover || offscreen || document.hidden || !modal.hidden;
+      root.classList.toggle("is-paused", paused);
+      if (!paused && !reduced) timer = setTimeout(() => go(idx + 1), DUR);
+    }
+
+    $("#carPrev").addEventListener("click", () => go(idx - 1));
+    $("#carNext").addEventListener("click", () => go(idx + 1));
+    dots.addEventListener("click", (e) => { const d = e.target.closest("[data-dot]"); if (d) go(+d.dataset.dot); });
+    deck.addEventListener("click", (e) => { const sl = e.target.closest(".slide.is-active"); if (sl) openModal(feat[+sl.dataset.i].slug); });
+    cap.addEventListener("click", (e) => { const a = e.target.closest("[data-car-open]"); if (a) { e.preventDefault(); openModal(a.dataset.carOpen); } });
+    root.addEventListener("keydown", (e) => {
+      if (e.target !== root) return;
+      if (e.key === "ArrowRight") go(idx + 1);
+      else if (e.key === "ArrowLeft") go(idx - 1);
+      else if (e.key === "Enter") openModal(feat[idx].slug);
+    });
+    root.addEventListener("mouseenter", () => { hover = true; schedule(); });
+    root.addEventListener("mouseleave", () => { hover = false; schedule(); });
+    root.addEventListener("focusin", () => { hover = true; schedule(); });
+    root.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget)) { hover = false; schedule(); } });
+    document.addEventListener("visibilitychange", schedule);
+    new IntersectionObserver(([en]) => { offscreen = !en.isIntersecting; schedule(); }).observe(root);
+    new MutationObserver(schedule).observe(modal, { attributes: true, attributeFilter: ["hidden"] });
+
+    // swipe
+    let sx = null, sy = null;
+    deck.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    deck.addEventListener("touchend", (e) => {
+      if (sx == null) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) go(idx + (dx < 0 ? 1 : -1));
+      sx = null;
+    });
+
+    go(0);
+  }
+
   /* ───────────── Keyboard ───────────── */
   document.addEventListener("keydown", (e) => {
     if (!modal.hidden) {
@@ -434,6 +515,7 @@
   const initialSite = readURL();
   renderStats();
   render();
+  initCarousel();
   fbar.classList.add("under-bar");
   if (initialSite) openModal(initialSite);
 })();

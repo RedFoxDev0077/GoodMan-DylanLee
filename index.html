@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>GoodMan — Selected Work</title>
+  <title>GoodMan — Selected Work by Dylan Lee</title>
   <meta name="description" content="A curated showcase of websites we have designed and built — e-commerce brands, local service businesses, clinics, schools and more." />
   <meta name="theme-color" content="#0c0b0a" />
   <meta property="og:title" content="GoodMan — Selected Work" />
@@ -25,6 +25,7 @@
       </a>
       <nav class="topnav" aria-label="Primary">
         <a href="#work">Work</a>
+        <a href="#about">About</a>
         <a href="#contact" class="btn btn--ghost btn--sm">Start a project</a>
       </nav>
     </div>
@@ -33,11 +34,29 @@
   <main>
     <!-- HERO -->
     <section class="hero">
-      <div class="wrap">
-        <p class="eyebrow">Selected Work &nbsp;·&nbsp; <span id="yearRange"></span></p>
-        <h1 class="hero__title">Websites crafted for<br /><em>businesses that mean it.</em></h1>
-        <p class="hero__lead">Browse our portfolio of live client websites — from independent e-commerce brands to clinics, trades and community organizations. Filter by sector, industry or city to find work like yours.</p>
-        <dl class="stats" id="stats"></dl>
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow">Dylan Lee &nbsp;·&nbsp; Selected Work &nbsp;·&nbsp; <span id="yearRange"></span></p>
+          <h1 class="hero__title">Websites crafted for<br /><em>businesses that mean it.</em></h1>
+          <p class="hero__lead">Browse my portfolio of live client websites — from independent e-commerce brands to clinics, trades and community organizations. Filter by sector, industry or city to find work like yours.</p>
+          <div class="hero__actions">
+            <a class="btn btn--gold" href="#work">Explore the work</a>
+            <a class="btn btn--ghost" href="#contact">Start a project</a>
+          </div>
+          <dl class="stats" id="stats"></dl>
+        </div>
+
+        <div class="carousel" id="carousel" role="region" aria-roledescription="carousel" aria-label="Featured projects" tabindex="0">
+          <div class="carousel__deck" id="carTrack" aria-live="polite"></div>
+          <div class="carousel__bar">
+            <div class="carousel__caption" id="carCaption"></div>
+            <div class="carousel__ctrls">
+              <button class="iconbtn" id="carPrev" aria-label="Previous featured project"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <button class="iconbtn" id="carNext" aria-label="Next featured project"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <div class="carousel__dots" id="carDots" role="group" aria-label="Choose featured project"></div>
+        </div>
       </div>
       <div class="hero__glow" aria-hidden="true"></div>
     </section>
@@ -93,20 +112,81 @@
       </div>
     </section>
 
+    <!-- ABOUT (compact — the work leads, this supports it) -->
+    <section class="about" id="about" aria-labelledby="aboutTitle">
+      <div class="wrap">
+        <div class="about__grid">
+          <div class="about__portrait" aria-hidden="true">
+            <img src="images/dylan.jpg" alt="" onerror="this.remove()" />
+            <span>DL</span>
+          </div>
+          <div class="about__copy">
+            <p class="eyebrow">The developer behind the work</p>
+            <h2 class="about__title" id="aboutTitle">Dylan Lee</h2>
+            <p class="about__role">Full Stack Developer &nbsp;·&nbsp; AI &nbsp;·&nbsp; WordPress &amp; Shopify &nbsp;·&nbsp; Mobile</p>
+            <p class="about__lead">I build reliable, scalable, high-performance websites and digital products that help businesses reach more customers and grow online — from custom sites and eCommerce stores to SaaS platforms, mobile apps and AI-powered solutions.</p>
+            <dl class="about__stats">
+              <div><dd>80+</dd><dt>Projects delivered</dt></div>
+              <div><dd>10+</dd><dt>Years in WordPress, JS &amp; Android</dt></div>
+              <div><dd>5.0<small>★</small></dd><dt>Client rating</dt></div>
+              <div><dd>CA</dd><dt>Based in Canada</dt></div>
+            </dl>
+          </div>
+        </div>
+
+        <ul class="services">
+          <li><span>01</span><h3>Full Stack Web</h3><p>Custom sites, web apps &amp; SaaS — React, Next.js, Node, PHP/Laravel, Python, REST APIs.</p></li>
+          <li><span>02</span><h3>WordPress &amp; WooCommerce</h3><p>Custom themes &amp; plugins, Elementor, stores, checkout, redesigns &amp; maintenance.</p></li>
+          <li><span>03</span><h3>Shopify &amp; eCommerce</h3><p>Store setup, Liquid theme development, integrations and conversion-focused UX.</p></li>
+          <li><span>04</span><h3>AI &amp; Automation</h3><p>OpenAI &amp; Claude integrations, chatbots, AI agents, WhatsApp API, n8n / Make / Zapier.</p></li>
+          <li><span>05</span><h3>UI/UX Design</h3><p>Figma design, prototypes, dashboards, design systems and landing pages that convert.</p></li>
+          <li><span>06</span><h3>Mobile Apps</h3><p>React Native, Android &amp; iOS apps with API and backend development.</p></li>
+        </ul>
+
+        <details class="more">
+          <summary>Technologies &amp; why clients work with me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="more__body">
+            <dl class="stack">
+              <div><dt>Frontend</dt><dd>JavaScript · TypeScript · React.js · Next.js · HTML5 · CSS3 · Tailwind CSS</dd></div>
+              <div><dt>Backend</dt><dd>Node.js · PHP · Laravel · Python · REST APIs</dd></div>
+              <div><dt>CMS</dt><dd>WordPress · Elementor · Webflow · Wix</dd></div>
+              <div><dt>eCommerce</dt><dd>Shopify · WooCommerce</dd></div>
+              <div><dt>Mobile</dt><dd>React Native · Android · iOS</dd></div>
+              <div><dt>Databases</dt><dd>MySQL · PostgreSQL · MongoDB</dd></div>
+              <div><dt>AI &amp; Automation</dt><dd>OpenAI API · Claude API · n8n · Make · Zapier</dd></div>
+              <div><dt>Design</dt><dd>Figma · Adobe Photoshop</dd></div>
+              <div><dt>Infrastructure</dt><dd>Docker · Git · Cloud deployment · Server management</dd></div>
+              <div><dt>Analytics &amp; SEO</dt><dd>Google Analytics 4 · Search Console · Performance optimization</dd></div>
+            </dl>
+            <ul class="why">
+              <li>Practical solutions focused on your business goals</li>
+              <li>Clear communication and regular progress updates</li>
+              <li>Clean, maintainable and scalable code</li>
+              <li>Reliable delivery with transparent milestones</li>
+              <li>Ongoing support — integrations, deployment and improvements</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+
     <!-- CONTACT -->
     <section class="cta" id="contact">
       <div class="wrap cta__inner">
         <p class="eyebrow">Your business, next</p>
         <h2 class="cta__title">Let's build something<br /><em>worth showing.</em></h2>
-        <p class="cta__lead">Tell us about your business and we'll show you the projects closest to what you need.</p>
-        <a class="btn btn--gold btn--lg" href="mailto:hello@example.com">Start a conversation</a>
+        <p class="cta__lead">Tell me about your business and I'll show you the projects closest to what you need.</p>
+        <div class="cta__actions">
+          <a class="btn btn--gold btn--lg" href="tel:+12025008138">Call +1 (202) 500-8138</a>
+          <a class="btn btn--ghost btn--lg" href="#work">Browse the work</a>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="wrap footer__inner">
-      <span>© <span id="year"></span> GoodMan. All rights reserved.</span>
+      <span>© <span id="year"></span> GoodMan · Dylan Lee. All rights reserved.</span>
       <span class="footer__note">Screenshots show each client's live website and may differ from today's version.</span>
     </div>
   </footer>
